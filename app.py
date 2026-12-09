@@ -4,7 +4,6 @@ from flask import Flask, request, jsonify, render_template_string
 
 app = Flask(__name__)
 
-# Commercial API Key (palitan mo ito sa Render Environment Variables kung gusto mong baguhin)
 COMMERCIAL_API_KEY = os.environ.get("SANN_API_KEY", "SANN-ANTIPOLO-PRO-2026")
 
 NODE_INFO = {
@@ -33,12 +32,17 @@ HTML_DASHBOARD = """
     <title>SANN Node 02 | Antipolo Core Nexus</title>
     <style>
         body { background: #0b0f19; color: #e2e8f0; font-family: system-ui, sans-serif; margin: 0; padding: 24px; }
-        .container { max-width: 800px; margin: 0 auto; }
+        .container { max-width: 820px; margin: 0 auto; }
         .card { background: #111827; border: 1px solid #1e293b; border-radius: 12px; padding: 20px; margin-bottom: 20px; }
         .badge { background: #065f46; color: #34d399; padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: bold; }
         .lock-badge { background: #78350f; color: #fbbf24; padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: bold; margin-left: 6px; }
         h1 { margin: 12px 0 6px; color: #38bdf8; font-size: 24px; }
         .meta { color: #94a3b8; font-size: 14px; line-height: 1.6; }
+        .tiers { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; margin-top: 12px; }
+        .tier-box { background: #0f172a; border: 1px solid #334155; border-radius: 10px; padding: 16px; }
+        .price { font-size: 20px; font-weight: bold; color: #38bdf8; margin: 6px 0; }
+        .btn-link { display: inline-block; margin-top: 10px; padding: 8px 14px; background: #0284c7; color: #fff; text-decoration: none; border-radius: 6px; font-size: 13px; font-weight: bold; }
+        .btn-link:hover { background: #0369a1; }
         .log-item { border-left: 3px solid #38bdf8; padding-left: 12px; margin: 12px 0; font-size: 14px; }
         .sender { color: #38bdf8; font-weight: bold; }
         .time { color: #64748b; font-size: 12px; }
@@ -62,6 +66,24 @@ HTML_DASHBOARD = """
         </div>
 
         <div class="card">
+            <h3 style="margin-top:0; color:#f8fafc;">Commercial API Licensing Tiers</h3>
+            <div class="tiers">
+                <div class="tier-box">
+                    <strong style="color:#f8fafc;">Developer / Pro Node Tier</strong>
+                    <div class="price">$49 – $99 / month <span style="font-size:13px; color:#94a3b8;">(~₱2,800 – ₱5,700)</span></div>
+                    <p class="meta" style="margin:0;">Dedicated commercial API key with up to 10,000 Zero-Loss relay packets per month.</p>
+                    <a class="btn-link" href="mailto:{{ info.contact }}?subject=SANN%20Node%2002%20-%20Developer%20Pro%20API%20Key">Request Pro API Key</a>
+                </div>
+                <div class="tier-box">
+                    <strong style="color:#f8fafc;">Enterprise / Custom Network License</strong>
+                    <div class="price">$499+ / month <span style="font-size:13px; color:#94a3b8;">(~₱28,000+)</span></div>
+                    <p class="meta" style="margin:0;">Custom annual contract for high-volume commercial deployment, multi-node clusters, and dedicated support.</p>
+                    <a class="btn-link" href="mailto:{{ info.contact }}?subject=SANN%20Node%2002%20-%20Enterprise%20Network%20License">Inquire Enterprise License</a>
+                </div>
+            </div>
+        </div>
+
+        <div class="card">
             <h3 style="margin-top:0; color:#f8fafc;">Authorized Node Broadcast (API Key Required)</h3>
             <form onsubmit="sendPacket(event)" style="display:flex; gap:8px; flex-wrap:wrap;">
                 <input id="apikey" type="password" placeholder="Commercial API Key" required style="flex:1;">
@@ -69,9 +91,6 @@ HTML_DASHBOARD = """
                 <input id="message" placeholder="Message payload..." required style="flex:2;">
                 <button type="submit">Transmit</button>
             </form>
-            <p style="font-size:12px; color:#94a3b8; margin-bottom:0;">
-                Need an enterprise API key or commercial node license? Contact <strong>{{ info.contact }}</strong>.
-            </p>
         </div>
 
         <div class="card">
