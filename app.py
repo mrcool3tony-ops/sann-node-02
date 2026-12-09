@@ -7,7 +7,7 @@ app = Flask(__name__)
 COMMERCIAL_API_KEY = os.environ.get("SANN_API_KEY", "SANN-ANTIPOLO-PRO-2026")
 
 # Payment Gateway Links (Separated ID so copy-paste never cuts the URL)
-PAYPAL_PRO_ID = "6K5V3F79SQFFQ"
+PAYPAL_PRO_ID = "6K5V3E79SQEFQ"
 PAYPAL_PATH = "/ncp/payment/"
 PAYPAL_PRO_URL = "https://paypal.com" + PAYPAL_PATH + PAYPAL_PRO_ID
 
