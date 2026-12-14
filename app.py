@@ -2,6 +2,29 @@ import os
 from flask import Flask, jsonify, request, render_template_string
 
 app = Flask(__name__)
+from datetime import datetime
+from flask_cors import CORS
+
+CORS(app)
+visitor_logs = []
+
+@app.before_request
+def track_sann_users():
+    if request.path != "/logs":
+        ip = request.headers.get("X-Forwarded-For", request.remote_addr)
+        agent = request.headers.get("User-Agent", "Unknown")[:40]
+        now = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+        visitor_logs.insert(0, f"[{now}] IP: {ip} | Route: {request.path} | Device: {agent}")
+        del visitor_logs[100:]
+
+@app.route("/logs", methods=["GET"])
+def get_sann_logs():
+    return jsonify({
+        "node": "SANN-NODE-02",
+        "owner": "Antonio Sagansay",
+        "email": "mr.cool3.tony@gmail.com",
+        "logs": visitor_logs
+    })
 
 # Security: Commercial API Key protection
 COMMERCIAL_API_KEY = os.environ.get("SANN_API_KEY", "SANN-ANTIPOLO-PRO-2026")
