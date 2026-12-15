@@ -134,6 +134,30 @@ def api_relay():
         "received_keys": list(payload.keys())
     })
 
+
+@app.route("/cluster")
+def cluster_status():
+    import urllib.request, json
+    rows = ""
+    for n in ["01", "02", "03", "04"]:
+        url = f"https://sann-node-{n}.onrender.com/api/relay"
+        try:
+            req = urllib.request.Request(
+                url,
+                data=json.dumps({"sender": "CLUSTER-RADAR", "message": "ping"}).encode(),
+                headers={"Content-Type": "application/json", "X-SANN-API-KEY": COMMERCIAL_API_KEY},
+                method="POST"
+            )
+            with urllib.request.urlopen(req, timeout=8) as r:
+                res = json.loads(r.read().decode())
+                st = "ONLINE (ZERO-LOSS)" if res.get("zero_loss_verified") else "ACTIVE"
+                col = "#00ff88"
+        except Exception:
+            st = "SLEEPING / WAKING UP"
+            col = "#ffaa00"
+        rows += f"<div style='padding:14px;margin:10px 0;background:#111827;border-left:5px solid {col};border-radius:8px;'><b>SANN-NODE-{n}</b><br><span style='color:{col};'>{st}</span></div>"
+    return f"<html><head><meta name='viewport' content='width=device-width,initial-scale=1'><title>Antipolo Core Nexus</title></head><body style='background:#030712;color:#f9fafb;font-family:monospace;padding:20px;'><h2>ANTIPOLO CORE NEXUS</h2><p style='color:#9ca3af;'>Creator: Antonio Sagansay | 4-Node Radar</p>{rows}<button onclick='location.reload()' style='width:100%;padding:14px;background:#2563eb;color:white;border:none;border-radius:8px;font-weight:bold;margin-top:10px;'>REFRESH NODES</button></body></html>"
+
 if __name__ == "__main__":
     port = int(os.environ.get("PORT", 10000))
     app.run(host="0.0.0.0", port=port)
